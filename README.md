@@ -1,5 +1,16 @@
 # Active Directory Persistence - Defender-Focused Field Notes
 
+| Field | Details |
+|---|---|
+| Status | Completed authorized lab artifact |
+| Role Alignment | SOC Analyst, MDR Analyst, Security Analyst, Detection Engineering, Incident Response, Identity Security |
+
+## Executive Summary
+
+Active Directory persistence is not one technique. It is a set of abuse patterns across identity, replication, Kerberos trust, certificate trust, object permissions, group inheritance, and policy deployment.
+
+This project translates controlled lab execution into defender-focused validation logic. The core lesson is that password resets are not enough if persistence remains in replication rights, Kerberos trust, certificate trust, SIDHistory, nested groups, AdminSDHolder ACLs, or GPO execution paths.
+
 ## Objective
 
 This project documents Active Directory persistence techniques from an authorized lab environment and translates them into defender-focused validation logic.
@@ -123,6 +134,8 @@ In this lab chain:
 
 If CA private key material is exposed, password rotation alone is not enough. Defenders should validate CA key protection, certificate issuance history, certificate templates, PKINIT activity, and unexpected certificate-based authentication.
 
+Defender validation note: Strong signals include CA key exposure risk, certificate issuance history, PKINIT activity, and privileged certificate authentication that does not match expected administrative behavior.
+
 ## SIDHistory and Nested Groups
 
 SIDHistory and nested group membership can both hide effective privilege.
@@ -147,6 +160,8 @@ A user may appear low-privileged through direct group membership but still recei
 
 Defenders should not rely only on direct group membership review. Effective privilege requires checking SIDHistory, recursive group membership, protected groups, and token-level privilege paths.
 
+Defender validation note: High-value signals include unexpected SIDHistory values, indirect privileged group paths, and privilege that appears in effective access rather than direct membership.
+
 ## AdminSDHolder / SDProp
 
 AdminSDHolder acts as a permission template for protected Active Directory objects. SDProp periodically applies that template to protected groups and accounts.
@@ -167,6 +182,8 @@ This matters because defenders may remove a suspicious permission from a protect
 
 After suspected domain compromise, defenders should inspect AdminSDHolder ACLs, protected group ACLs, and SDProp-driven permission changes. Cleaning only the visible protected group may not be enough.
 
+Defender validation note: Monitor AdminSDHolder ACL changes, protected group ACL drift, and permissions that reappear after cleanup.
+
 ## GPO Logon Script Persistence
 
 Group Policy can create domain-scale execution paths. A malicious or unauthorized logon script can turn normal authentication activity into execution.
@@ -184,6 +201,8 @@ Group Policy can create domain-scale execution paths. A malicious or unauthorize
 ### Defender Interpretation
 
 GPOs should be treated as high-impact execution control. Defenders should review linked GPOs, SYSVOL content, script paths, GPO delegation, security filtering, and suspicious changes to logon, logoff, startup, or shutdown scripts.
+
+Defender validation note: Monitor GPO link changes, SYSVOL script changes, delegation changes, and logon-script execution correlated across scoped hosts.
 
 ## Defender Validation Checklist
 
@@ -242,3 +261,4 @@ Password resets are not enough if persistence exists in replication rights, Kerb
 - No full offensive walkthrough.
 - No claim of enterprise-scale detection coverage.
 - Screenshots support concept validation, not full production monitoring.
+- These checks are necessary but not always sufficient in large, hybrid, or heavily delegated enterprise environments.
